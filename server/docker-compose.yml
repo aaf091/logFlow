@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+    volumes:
+      - logflow-data:/app/data
+    environment:
+      - DB_PATH=/app/data/logflow.db
+
+  agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_ADDR=http://server:50051
+      - HOSTNAME=docker-agent
+    volumes:
+      - /tmp/logflow-test.log:/tmp/logflow-test.log
+    depends_on:
+      - server
+
+volumes:
+  logflow-data:
+```
+
+**4. Create `.gitignore` at the root**
+```
+# Rust
+agent/target/
+
+# Go
+server/logflow.db
+server/logflow-server
+
+# General
+.DS_Store
+*.db

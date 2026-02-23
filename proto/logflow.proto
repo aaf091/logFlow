@@ -1,0 +1,29 @@
+syntax = "proto3";
+package logflow;
+
+option go_package = "github.com/logflow/server/internal/proto";
+
+service LogIngest {
+  rpc SendLogs (LogBatch) returns (Ack);
+  rpc SendLogsStream (stream LogBatch) returns (Ack);
+}
+
+message LogEntry {
+  string id        = 1;
+  int64  timestamp = 2;
+  string level     = 3;
+  string source    = 4;
+  string host      = 5;
+  string message   = 6;
+  map<string, string> fields = 7;
+}
+
+message LogBatch {
+  repeated LogEntry entries = 1;
+}
+
+message Ack {
+  bool   success  = 1;
+  uint32 accepted = 2;
+  string error    = 3;
+}
